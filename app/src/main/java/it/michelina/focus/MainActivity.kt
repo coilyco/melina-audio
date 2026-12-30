@@ -68,6 +68,15 @@ private enum class ListeningPreset(
     val systemNs: Boolean,
     val systemAgc: Boolean,
 ) {
+    TRIGGER_FILTER(
+        "TRIGGER FILTER\nDEEPFILTER3",
+        "Keeps speech, drops other sudden sounds · full-band deep filtering with no added gain; monitor LOAD.",
+        ProcessorBackend.DEEPFILTER3_HQ,
+        CaptureProfile.RAW,
+        VoiceDetectorBackend.SILERO,
+        FittingProfile.NATURAL,
+        0f, 1f, 0.35f, 0f, false, false,
+    ),
     HOME(
         "QUIET HOME\nGTCRN",
         "Daily use · fast, stable, and with good battery headroom.",
@@ -213,7 +222,7 @@ class MainActivity : ComponentActivity() {
     private var loggedSessions: List<LoggedSession> = emptyList()
     private var selectedSessionIndex = 0
     private var selectedSessionPlotMode = SessionPlotMode.LEVELS
-    private var selectedPreset: ListeningPreset? = ListeningPreset.HOME
+    private var selectedPreset: ListeningPreset? = ListeningPreset.TRIGGER_FILTER
     private var applyingPreset = false
 
     private val permissionLauncher = registerForActivityResult(
@@ -245,12 +254,7 @@ class MainActivity : ComponentActivity() {
             if (!engine.isRunning()) refreshInputOptions()
         }
         refreshInputOptions()
-        engine.updateSettings(settings)
-        selectCaptureProfile(settings.captureProfile)
-        selectBackend(settings.backend)
-        selectVoiceDetector(settings.voiceDetectorBackend)
-        selectFittingProfile(settings.fittingProfile)
-        renderPresetSelection()
+        applyPreset(ListeningPreset.TRIGGER_FILTER)
         selectMonitorSeries(MonitorSeries.INPUT)
         selectSessionPlotMode(SessionPlotMode.LEVELS)
         refreshLoggedSessions()
